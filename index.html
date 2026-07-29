@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WinDrop">
+<meta name="theme-color" content="#050510">
+<title>WinDrop</title>
+<style>
+:root {
+  --bg: #050510;
+  --glass: rgba(255,255,255,0.06);
+  --glass2: rgba(255,255,255,0.1);
+  --border: rgba(255,255,255,0.14);
+  --text: #f4f4f8;
+  --muted: rgba(255,255,255,0.48);
+  --blue: #0a84ff;
+  --purple: #7c6cff;
+  --cyan: #64d2ff;
+  --green: #30d158;
+  --pink: #ff375f;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  overflow-x: hidden;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== ANIMATED BACKGROUND ===== */
+.bg {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+}
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(80px);
+  animation: float 18s ease-in-out infinite;
+  opacity: 0.55;
+}
+.orb.o1 {
+  width: 420px; height: 420px; top: -12%; left: -10%;
+  background: radial-gradient(circle, #0a84ff 0%, transparent 70%);
+  animation-duration: 22s;
+}
+.orb.o2 {
+  width: 360px; height: 360px; top: 20%; right: -15%;
+  background: radial-gradient(circle, #7c6cff 0%, transparent 70%);
+  animation-duration: 26s; animation-delay: -6s;
+}
+.orb.o3 {
+  width: 300px; height: 300px; bottom: -8%; left: 30%;
+  background: radial-gradient(circle, #30d158 0%, transparent 70%);
+  animation-duration: 20s; animation-delay: -3s; opacity: 0.3;
+}
+.orb.o4 {
+  width: 200px; height: 200px; top: 55%; left: 10%;
+  background: radial-gradient(circle, #ff375f 0%, transparent 70%);
+  animation-duration: 16s; animation-delay: -9s; opacity: 0.25;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(40px, -50px) scale(1.08); }
+  50% { transform: translate(-30px, 30px) scale(0.95); }
+  75% { transform: translate(50px, 20px) scale(1.05); }
+}
+
+/* floating particles */
+.particles { position: absolute; inset: 0; }
+.p {
+  position: absolute; width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(255,255,255,0.5); box-shadow: 0 0 8px rgba(100,210,255,0.6);
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+}
+
+/* grid lines */
+.grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black, transparent);
+  animation: gridMove 40s linear infinite;
+}
+@keyframes gridMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 48px 48px; }
+}
+
+/* ===== UI ===== */
+.ui { position: relative; z-index: 1; max-width: 440px; margin: 0 auto; padding: 0 16px 48px; }
+
+.top {
+  text-align: center; padding: 48px 12px 20px;
+  animation: fadeUp 0.7s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.logo-wrap {
+  width: 88px; height: 88px; margin: 0 auto 14px;
+  perspective: 600px;
+}
+.logo {
+  width: 88px; height: 88px; border-radius: 24px;
+  background: linear-gradient(145deg, #1a90ff, #7c6cff 60%, #ff375f);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px;
+  box-shadow:
+    0 16px 48px rgba(10,132,255,0.45),
+    0 0 0 1px rgba(255,255,255,0.2) inset;
+  animation: logo3d 6s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+@keyframes logo3d {
+  0%, 100% { transform: rotateY(-8deg) rotateX(6deg); }
+  50% { transform: rotateY(8deg) rotateX(-4deg); }
+}
+h1 {
+  font-size: 30px; font-weight: 800; letter-spacing: -0.8px;
+  background: linear-gradient(135deg, #fff 30%, #64d2ff 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.sub { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+  animation: fadeUp 0.7s ease both;
+}
+.card { padding: 20px; margin-bottom: 14px; }
+.card:nth-child(2) { animation-delay: 0.08s; }
+.card:nth-child(3) { animation-delay: 0.16s; }
+
+.label {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px;
+}
+
+/* QR block */
+.qr-box { text-align: center; }
+.qr-frame {
+  display: inline-block; padding: 12px; border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.1);
+  animation: qrPulse 3s ease-in-out infinite;
+}
+@keyframes qrPulse {
+  0%, 100% { box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 0 rgba(10,132,255,0); }
+  50% { box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 10px rgba(10,132,255,0.12); }
+}
+.qr-frame img, .qr-frame canvas { display: block; border-radius: 8px; width: 160px; height: 160px; }
+.qr-hint { margin-top: 14px; font-size: 15px; font-weight: 650; }
+.qr-sub { margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+.row { display: flex; gap: 8px; }
+input[type=text] {
+  flex: 1; border: 1px solid var(--border); border-radius: 14px;
+  background: rgba(0,0,0,0.3); color: var(--text);
+  padding: 14px; font-size: 22px; font-weight: 800;
+  letter-spacing: 6px; text-align: center; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input[type=text]:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(10,132,255,0.2);
+}
+
+.btn {
+  border: none; border-radius: 14px; padding: 14px 18px;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  background: linear-gradient(135deg, #1a90ff, #7c6cff);
+  color: #fff;
+  box-shadow: 0 6px 24px rgba(10,132,255,0.4);
+  white-space: nowrap;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.4; }
+.btn.ghost {
+  width: 100%; margin-top: 10px;
+  background: var(--glass2); color: var(--text);
+  box-shadow: none; border: 1px solid var(--border);
+}
+.hint { font-size: 13px; color: var(--muted); text-align: center; margin-top: 14px; line-height: 1.55; }
+
+.status {
+  display: none; text-align: center; padding: 11px 14px; border-radius: 14px;
+  font-size: 13px; font-weight: 650; margin-bottom: 12px;
+  animation: fadeUp 0.35s ease both;
+}
+.status.on { display: block; background: rgba(48,209,88,0.12); color: var(--green); border: 1px solid rgba(48,209,88,0.28); }
+.status.warn { display: block; background: rgba(255,159,10,0.12); color: #ff9f0a; border: 1px solid rgba(255,159,10,0.28); }
+.status.err { display: block; background: rgba(255,69,58,0.12); color: #ff453a; border: 1px solid rgba(255,69,58,0.28); }
+
+.peers { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.peer {
+  text-align: center; padding: 18px 10px; border-radius: 18px;
+  background: var(--glass2); border: 1px solid var(--border);
+  cursor: pointer; transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  animation: fadeUp 0.4s ease both;
+}
+.peer:hover, .peer:active {
+  transform: translateY(-4px) scale(1.02);
+  border-color: rgba(10,132,255,0.5);
+  background: rgba(10,132,255,0.12);
+}
+.peer .av {
+  width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 18px;
+  background: linear-gradient(145deg, #0a84ff, #7c6cff);
+  display: flex; align-items: center; justify-content: center; font-size: 26px;
+  box-shadow: 0 8px 20px rgba(10,132,255,0.35);
+  animation: bob 2.5s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.peer .nm { font-size: 13px; font-weight: 700; }
+.peer .tap { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+.empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 14px; line-height: 1.5; }
+
+.file {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+  animation: fadeUp 0.35s ease both;
+}
+.file:last-child { border-bottom: none; }
+.fico {
+  width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+  background: var(--glass2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.fi { flex: 1; min-width: 0; }
+.fn { font-size: 14px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fs { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.dl {
+  background: rgba(10,132,255,0.18); color: var(--cyan);
+  border: 1px solid rgba(10,132,255,0.35); border-radius: 11px;
+  padding: 9px 13px; font-size: 13px; font-weight: 700; text-decoration: none;
+  transition: background 0.15s;
+}
+.dl:active { background: rgba(10,132,255,0.3); }
+
+.prog {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(5,5,16,0.7); backdrop-filter: blur(12px);
+  align-items: center; justify-content: center; padding: 24px;
+}
+.prog.show { display: flex; animation: fadeUp 0.25s ease; }
+.prog-box { width: 100%; max-width: 320px; padding: 28px; text-align: center; }
+.prog-box h3 { font-size: 16px; margin-bottom: 16px; font-weight: 650; }
+.bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.fill {
+  height: 100%; width: 0%; border-radius: 3px;
+  background: linear-gradient(90deg, #0a84ff, #7c6cff, #64d2ff);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+  transition: width 0.12s;
+}
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.pt { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+#filePick { display: none; }
+.hidden { display: none !important; }
+
+.scan-line {
+  position: absolute; left: 12px; right: 12px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: scan 2.5s ease-in-out infinite;
+  opacity: 0.7; pointer-events: none;
+}
+@keyframes scan {
+  0% { top: 12px; opacity: 0; }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.7; }
+  100% { top: calc(100% - 14px); opacity: 0; }
+}
+.qr-rel { position: relative; display: inline-block; }
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="grid"></div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="orb o4"></div>
+  <div class="particles" id="particles"></div>
+</div>
+
+<div class="ui">
+  <div class="top">
+    <div class="logo-wrap"><div class="logo">✈️</div></div>
+    <h1>WinDrop</h1>
+    <div class="sub">свой AirDrop · красиво и быстро</div>
+  </div>
+
+  <div id="status" class="status"></div>
+
+  <!-- JOIN -->
+  <div id="joinCard">
+    <div class="glass card qr-box">
+      <div class="label">QR для быстрого входа</div>
+      <div class="qr-rel">
+        <div class="qr-frame">
+          <img id="qrImg" width="160" height="160" alt="QR">
+        </div>
+        <div class="scan-line"></div>
+      </div>
+      <div class="qr-hint">Наведи камеру iPhone</div>
+      <div class="qr-sub">или введи код вручную ниже</div>
+    </div>
+
+    <div class="glass card">
+      <div class="label">Код комнаты</div>
+      <div class="row">
+        <input type="text" id="roomInput" maxlength="6" placeholder="4821" autocomplete="off" inputmode="numeric">
+        <button class="btn" id="joinBtn">Войти</button>
+      </div>
+      <button class="btn ghost" id="randBtn">🎲 Новый код</button>
+      <p class="hint">
+        Открой эту страницу на <b>ПК</b> и на <b>iPhone</b>.<br>
+        Один код — и устройства увидят друг друга.
+      </p>
+    </div>
+  </div>
+
+  <!-- ROOM -->
+  <div id="roomUI" class="hidden">
+    <div class="glass card">
+      <div class="label">Комната <span id="roomLabel" style="color:var(--cyan)"></span> · нажми чтобы отправить</div>
+      <div class="peers" id="peers"><div class="empty">Ищем устройства…</div></div>
+    </div>
+    <div class="glass card">
+      <div class="label">Полученные файлы</div>
+      <div id="inbox"><div class="empty">Файлы появятся здесь<br>Скачай куда хочешь ✨</div></div>
+    </div>
+    <button class="btn ghost" id="leaveBtn">Сменить комнату</button>
+  </div>
+</div>
+
+<input type="file" id="filePick" multiple>
+<div class="prog" id="prog">
+  <div class="glass prog-box">
+    <h3 id="progTitle">…</h3>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="pt" id="progText">0%</div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(function(){
+  // particles
+  const box = document.getElementById('particles');
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement('div');
+    el.className = 'p';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.animationDuration = (8 + Math.random() * 14) + 's';
+    el.style.animationDelay = (-Math.random() * 12) + 's';
+    el.style.width = el.style.height = (2 + Math.random() * 3) + 'px';
+    el.style.opacity = 0.3 + Math.random() * 0.5;
+    box.appendChild(el);
+  }
+
+  const $ = id => document.getElementById(id);
+  const myName = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone'
+    : /Android/.test(navigator.userAgent) ? 'Android'
+    : /Mac/.test(navigator.userAgent) ? 'Mac'
+    : /Windows/.test(navigator.userAgent) ? 'Windows' : 'Устройство';
+
+  let peer=null, myId=null, room=null, target=null;
+  const peers = {};
+  const inbox = [];
+
+  // room from URL ?room=1234
+  const params = new URLSearchParams(location.search);
+  const urlRoom = (params.get('room') || '').replace(/\D/g,'').slice(0,6);
+  const saved = localStorage.getItem('wd_room') || String(Math.floor(1000+Math.random()*9000));
+  $('roomInput').value = urlRoom || saved;
+
+  function updateQR() {
+    const code = ($('roomInput').value || '').replace(/\D/g,'').slice(0,6) || '0000';
+    const link = location.origin + location.pathname + '?room=' + code;
+    // if file:// origin is null — use path only message
+    const data = (location.protocol === 'file:') ? ('WinDrop room ' + code) : link;
+    $('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=8&color=050510&bgcolor=ffffff&data=' + encodeURIComponent(data);
+  }
+  updateQR();
+  $('roomInput').addEventListener('input', updateQR);
+
+  $('randBtn').onclick = () => {
+    $('roomInput').value = String(Math.floor(1000+Math.random()*9000));
+    updateQR();
+  };
+  $('joinBtn').onclick = join;
+  $('roomInput').onkeydown = e => { if (e.key === 'Enter') join(); };
+  $('leaveBtn').onclick = leave;
+
+  // auto-join if ?room=
+  if (urlRoom && urlRoom.length >= 3) {
+    setTimeout(join, 400);
+  }
+
+  function st(t, c) {
+    const e = $('status');
+    e.textContent = t;
+    e.className = 'status ' + (c || 'on');
+  }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  function fmt(b){ if(b<1024)return b+' Б'; if(b<1048576)return (b/1024).toFixed(1)+' КБ'; return (b/1048576).toFixed(1)+' МБ'; }
+  function ico(n){
+    const e=(n.split('.').pop()||'').toLowerCase();
+    if(['jpg','jpeg','png','heic','gif','webp'].includes(e))return '🖼️';
+    if(['mp4','mov','avi','mkv'].includes(e))return '🎬';
+    if(['mp3','m4a','wav'].includes(e))return '🎵';
+    if(e==='pdf')return '📄'; return '📎';
+  }
+
+  function join(){
+    const code = ($('roomInput').value||'').replace(/\D/g,'');
+    if (code.length < 3) { st('Введи код 3–6 цифр', 'err'); return; }
+    room = code;
+    localStorage.setItem('wd_room', room);
+    // update URL without reload
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('room', room);
+      history.replaceState(null, '', u);
+    } catch(e){}
+    $('roomLabel').textContent = '#' + room;
+    $('joinCard').classList.add('hidden');
+    $('roomUI').classList.remove('hidden');
+    st('Подключение…', 'warn');
+    start();
+  }
+
+  function leave(){
+    Object.values(peers).forEach(p => { try{p.conn.close();}catch(e){} });
+    for (const k of Object.keys(peers)) delete peers[k];
+    if (peer) { try{peer.destroy();}catch(e){} peer=null; }
+    myId=null; room=null;
+    $('roomUI').classList.add('hidden');
+    $('joinCard').classList.remove('hidden');
+    renderPeers();
+    updateQR();
+    st('Вышли из комнаты', 'warn');
+  }
+
+  function start(){
+    trySlot(0);
+  }
+
+  function trySlot(n){
+    if (n > 11) {
+      makePeer('wd'+room+'-x'+Math.random().toString(36).slice(2,6));
+      return;
+    }
+    const id = 'wd'+room+'-'+n;
+    const test = new Peer(id, {
+      debug: 0,
+      config: { iceServers: [
+        {urls:'stun:stun.l.google.com:19302'},
+        {urls:'stun:stun1.l.google.com:19302'}
+      ]}
+    });
+    let ok = false;
+    test.on('open', () => {
+      ok = true;
+      peer = test;
+      myId = id;
+      st('В сети · комната #' + room, 'on');
+      peer.on('connection', c => setup(c));
+      setTimeout(connectAll, 250);
+      setInterval(connectAll, 4000);
+    });
+    test.on('error', err => {
+      if (!ok && (err.type === 'unavailable-id' || err.type === 'peer-unavailable')) {
+        try { test.destroy(); } catch(e){}
+        trySlot(n+1);
+      }
+    });
+  }
+
+  function makePeer(id){
+    peer = new Peer(id, {
+      debug: 0,
+      config: { iceServers: [
+        {urls:'stun:stun.l.google.com:19302'},
+        {urls:'stun:stun1.l.google.com:19302'}
+      ]}
+    });
+    peer.on('open', () => {
+      myId = id;
+      st('В сети · комната #' + room, 'on');
+      setTimeout(connectAll, 250);
+      setInterval(connectAll, 4000);
+    });
+    peer.on('connection', c => setup(c));
+  }
+
+  function connectAll(){
+    if (!peer || !room) return;
+    for (let i = 0; i < 12; i++) {
+      const pid = 'wd'+room+'-'+i;
+      if (pid === myId) continue;
+      if (peers[pid] && peers[pid].conn && peers[pid].conn.open) continue;
+      try {
+        const c = peer.connect(pid, {reliable:true});
+        setup(c);
+      } catch(e){}
+    }
+  }
+
+  function setup(conn){
+    if (!conn) return;
+    conn.on('open', () => {
+      peers[conn.peer] = peers[conn.peer] || {conn, name:'Устройство'};
+      peers[conn.peer].conn = conn;
+      try { conn.send({t:'hi', name: myName}); } catch(e){}
+      renderPeers();
+    });
+    conn.on('data', msg => {
+      if (!msg) return;
+      if (msg.t === 'hi') {
+        peers[conn.peer] = peers[conn.peer] || {conn, name: msg.name};
+        peers[conn.peer].name = msg.name || 'Устройство';
+        peers[conn.peer].conn = conn;
+        try { conn.send({t:'hi', name: myName}); } catch(e){}
+        renderPeers();
+      }
+      if (msg.t === 'meta') {
+        conn._f = {name:msg.name, size:msg.size, type:msg.type||'application/octet-stream', parts:[], got:0};
+        prog('Получение: '+msg.name, 0);
+      }
+      if (msg.t === 'chunk' && conn._f) {
+        const bin = atob(msg.d);
+        const u = new Uint8Array(bin.length);
+        for (let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+        conn._f.parts.push(u);
+        conn._f.got += u.length;
+        prog('Получение: '+conn._f.name, Math.min(100, Math.round(conn._f.got/conn._f.size*100)));
+      }
+      if (msg.t === 'done' && conn._f) {
+        const f = conn._f;
+        const blob = new Blob(f.parts, {type:f.type});
+        const url = URL.createObjectURL(blob);
+        inbox.unshift({name:f.name, size:f.size, url});
+        renderInbox();
+        hideProg();
+        conn._f = null;
+        st('✨ Получен: '+f.name, 'on');
+      }
+    });
+    conn.on('close', () => { delete peers[conn.peer]; renderPeers(); });
+    conn.on('error', ()=>{});
+  }
+
+  function renderPeers(){
+    const ids = Object.keys(peers).filter(id => peers[id].conn && peers[id].conn.open);
+    if (!ids.length) {
+      $('peers').innerHTML = '<div class="empty">Ждём второе устройство…<br>Открой сайт с тем же кодом или QR</div>';
+      return;
+    }
+    $('peers').innerHTML = ids.map((id,i) => {
+      const nm = peers[id].name || 'Устройство';
+      const icon = /iPhone|iPad|Android/.test(nm) ? '📱' : '💻';
+      return '<div class="peer" data-id="'+id+'" style="animation-delay:'+(i*0.05)+'s"><div class="av">'+icon+'</div><div class="nm">'+esc(nm)+'</div><div class="tap">нажми · файл</div></div>';
+    }).join('');
+    $('peers').querySelectorAll('.peer').forEach(el => {
+      el.onclick = () => { target = el.dataset.id; $('filePick').click(); };
+    });
+  }
+
+  $('filePick').onchange = async () => {
+    const files = Array.from($('filePick').files||[]);
+    $('filePick').value = '';
+    if (!files.length || !target || !peers[target]) return;
+    const conn = peers[target].conn;
+    if (!conn.open) { st('Устройство офлайн','err'); return; }
+    for (const file of files) await sendFile(conn, file);
+    target = null;
+  };
+
+  function sendFile(conn, file){
+    return new Promise(resolve => {
+      prog('Отправка: '+file.name, 0);
+      try { conn.send({t:'meta', name:file.name, size:file.size, type:file.type}); }
+      catch(e){ hideProg(); st('Ошибка','err'); resolve(); return; }
+      const CS = 12*1024;
+      let off = 0;
+      const r = new FileReader();
+      function next(){
+        if (off >= file.size) {
+          try{conn.send({t:'done'});}catch(e){}
+          hideProg(); st('🚀 Отправлено: '+file.name,'on'); resolve(); return;
+        }
+        const slice = file.slice(off, off+CS);
+        r.onload = e => {
+          const buf = new Uint8Array(e.target.result);
+          let bin=''; for(let i=0;i<buf.length;i++) bin+=String.fromCharCode(buf[i]);
+          try { conn.send({t:'chunk', d:btoa(bin)}); }
+          catch(err){ hideProg(); st('Ошибка сети','err'); resolve(); return; }
+          off += buf.length;
+          prog('Отправка: '+file.name, Math.min(100, Math.round(off/file.size*100)));
+          setTimeout(next, 0);
+        };
+        r.readAsArrayBuffer(slice);
+      }
+      next();
+    });
+  }
+
+  function renderInbox(){
+    if (!inbox.length) {
+      $('inbox').innerHTML = '<div class="empty">Файлы появятся здесь<br>Скачай куда хочешь ✨</div>';
+      return;
+    }
+    $('inbox').innerHTML = inbox.map(f =>
+      '<div class="file"><div class="fico">'+ico(f.name)+'</div><div class="fi"><div class="fn">'+esc(f.name)+
+      '</div><div class="fs">'+fmt(f.size)+'</div></div><a class="dl" href="'+f.url+'" download="'+esc(f.name)+'">Скачать</a></div>'
+    ).join('');
+  }
+
+  function prog(t,p){ $('prog').classList.add('show'); $('progTitle').textContent=t; $('fill').style.width=p+'%'; $('progText').textContent=p+'%'; }
+  function hideProg(){ $('prog').classList.remove('show'); }
+})();
+</script>
+</body>
+</html>
